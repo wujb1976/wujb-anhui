@@ -28,11 +28,11 @@ jobs:
       # 拉取仓库代码
       - uses: actions/checkout@v4
 
-      # 配置Git身份（你的账号smxhlh）
+      # 配置Git身份（你的账号wujb1976）
       - name: 配置Git身份
         run: |
-          git config user.name "smxhlh"
-          git config user.email "smxhlh@github.com"
+          git config user.name "wujb1976"
+          git config user.email "wujb1976@github.com"
 
       # 安装系统依赖ffmpeg + python库
       - name: 安装系统依赖与Python依赖

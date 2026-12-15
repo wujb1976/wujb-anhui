@@ -966,7 +966,7 @@ async def main():
         file.write('本地频道,#genre#\n')
         for result in final_list:
             cn, cu, sp = result
-            if '河南' in cn:
+            if '安徽' in cn and '卫视' not in cn:
                 if cn in channel_counters:
                     if channel_counters[cn] >= result_counter:
                         continue
@@ -994,7 +994,7 @@ async def main():
         file.write('其他频道,#genre#\n')
         for result in final_list:
             cn, cu, sp = result
-            if 'CCTV' not in cn and '卫视' not in cn and '河南' not in cn:
+            if 'CCTV' not in cn and '卫视' not in cn and '安徽' not in cn:
                 if cn in channel_counters:
                     if channel_counters[cn] >= result_counter:
                         continue

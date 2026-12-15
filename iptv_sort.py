@@ -26,9 +26,9 @@ HEADERS = {
 # CCTV标准化正则：匹配 4CCTV1、sCCTV-1、CCTV1综合、CCTV-1综合 等
 CCTV_STD_PATTERN = re.compile(r".*(CCTV(\d+\+?)).*", re.IGNORECASE)
 WEISHI_KEY = "卫视"
-HENAN_CHANNELS = {
-    "河南都市", "河南民生", "河南法制", "河南电视剧",
-    "河南新闻", "河南公共", "河南梨园"
+ANHUI_CHANNELS = {
+    "安徽经视", "安徽经济生活", "安徽影视", "安徽综艺",
+    "安徽体育", "安徽公共", "安徽科教", "安徽人物", "安徽新闻"
 }
 # 影视关键词
 MOVIE_KEYS = [
@@ -37,7 +37,7 @@ MOVIE_KEYS = [
 ]
 # 新抓取原始存储（未测速）
 raw_cctv = []
-raw_henan = []
+raw_anhui = []
 raw_weishi = []
 raw_movie = []
 url_unique = set()
@@ -45,19 +45,19 @@ url_unique = set()
 old_channel_links = []  # [(name, url)]
 old_speed_map = {
     "cctv": {},
-    "henan": {},
+    "anhui": {},
     "weishi": {},
     "movie": {}
 }
 # 测速后存储（新源），元素 (cost, w, h, url)
 new_cctv_speed_map = {}
 new_movie_speed_map = {}
-new_henan_speed_map = {}
+new_anhui_speed_map = {}
 new_weishi_speed_map = {}
 # 最终合并结果
 final_cctv = {}
 final_movie = {}
-final_henan = {}
+final_anhui = {}
 final_weishi = {}
 
 # ===================== CCTV名称标准化函数【强制修复：所有纯数字强制转CCTVx，禁止裸数字】 =====================
@@ -212,9 +212,9 @@ def classify_old_channel(name: str, url: str):
     for keyword in MOVIE_KEYS:
         if keyword in name:
             return "movie", name
-    for hn_name in HENAN_CHANNELS:
+    for hn_name in ANHUI_CHANNELS:
         if hn_name in name:
-            return "henan", name
+            return "anhui", name
     if WEISHI_KEY in name:
         return "weishi", name
     return None, None
@@ -224,7 +224,7 @@ def test_old_links():
     if not old_channel_links:
         return
     old_speed_map["cctv"].clear()
-    old_speed_map["henan"].clear()
+    old_speed_map["anhui"].clear()
     old_speed_map["weishi"].clear()
     old_speed_map["movie"].clear()
     print(f"\n开始测速旧历史链接，并发{TEST_WORKERS}，超时{OLD_TEST_TIMEOUT}s")
@@ -237,7 +237,7 @@ def test_old_links():
             old_speed_map[cat][real_name] = []
         old_speed_map[cat][real_name].extend(speed_url_list)
     print("旧链接测速完成，当前有效历史源统计：")
-    print(f"央视:{len(old_speed_map['cctv'])} 河南:{len(old_speed_map['henan'])} 卫视:{len(old_speed_map['weishi'])} 影视:{len(old_speed_map['movie'])}")
+    print(f"央视:{len(old_speed_map['cctv'])} 安徽:{len(old_speed_map['anhui'])} 卫视:{len(old_speed_map['weishi'])} 影视:{len(old_speed_map['movie'])}")
 
 # ===================== 抓取解析新M3U源 =====================
 def fetch_m3u_source() -> str:
@@ -278,10 +278,10 @@ def classify_channel(name: str, url: str):
             raw_movie.append((name, url))
             print(f" -> 归入影视：{name} 匹配关键词：{keyword}")
             return
-    for hn_name in HENAN_CHANNELS:
+    for hn_name in ANHUI_CHANNELS:
         if hn_name in name:
-            raw_henan.append((name, url))
-            print(f" -> 归入河南：{name}")
+            raw_anhui.append((name, url))
+            print(f" -> 归入安徽：{name}")
             return
     if WEISHI_KEY in name:
         raw_weishi.append((name, url))
@@ -292,10 +292,10 @@ def classify_channel(name: str, url: str):
 # ===================== 测速新抓取源 =====================
 def test_new_source():
     print(f"\n开始批量测速新抓取频道，并发数：{TEST_WORKERS}，超时限制：{TEST_TIMEOUT}s")
-    global new_cctv_speed_map, new_movie_speed_map, new_henan_speed_map, new_weishi_speed_map
+    global new_cctv_speed_map, new_movie_speed_map, new_anhui_speed_map, new_weishi_speed_map
     new_cctv_speed_map = batch_test_speed(raw_cctv, TEST_TIMEOUT, TEST_WORKERS)
     new_movie_speed_map = batch_test_speed(raw_movie, TEST_TIMEOUT, TEST_WORKERS)
-    new_henan_speed_map = batch_test_speed(raw_henan, TEST_TIMEOUT, TEST_WORKERS)
+    new_anhui_speed_map = batch_test_speed(raw_anhui, TEST_TIMEOUT, TEST_WORKERS)
     new_weishi_speed_map = batch_test_speed(raw_weishi, TEST_TIMEOUT, TEST_WORKERS)
     print(f"新源测速完成")
 
@@ -337,7 +337,7 @@ def merge_channel_source(old_map, new_map, target_final):
 
 def merge_all_links():
     merge_channel_source(old_speed_map["cctv"], new_cctv_speed_map, final_cctv)
-    merge_channel_source(old_speed_map["henan"], new_henan_speed_map, final_henan)
+    merge_channel_source(old_speed_map["anhui"], new_anhui_speed_map, final_anhui)
     merge_channel_source(old_speed_map["weishi"], new_weishi_speed_map, final_weishi)
     merge_channel_source(old_speed_map["movie"], new_movie_speed_map, final_movie)
     print(f"\n合并完成：统一CCTV1~CCTV17命名、全局URL去重、高清优先不足{MAX_SOURCE_PER_CHANNEL}条补480P标清")
@@ -369,11 +369,11 @@ def save_merge_file():
             content += f"{name},{url}\n"
     content += "\n"
 
-    if len(final_henan) > 0:
-        content += "河南频道,#genre#\n"
-        sorted_henan_names = sorted(final_henan.keys())
-        for name in sorted_henan_names:
-            for cost, w, h, url in final_henan[name]:
+    if len(final_anhui) > 0:
+        content += "安徽频道,#genre#\n"
+        sorted_anhui_names = sorted(final_anhui.keys())
+        for name in sorted_anhui_names:
+            for cost, w, h, url in final_anhui[name]:
                 content += f"{name},{url}\n"
         content += "\n"
 
@@ -389,11 +389,11 @@ def save_merge_file():
     total_cctv_chan = len(sorted_cctv_names)
     total_cctv_link = sum(len(final_cctv[k]) for k in sorted_cctv_names)
     total_movie_link = sum(len(v) for v in final_movie.values())
-    total_henan_link = sum(len(v) for v in final_henan.values())
+    total_anhui_link = sum(len(v) for v in final_anhui.values())
     total_weishi_link = sum(len(v) for v in final_weishi.values())
     print(f"\n文件生成完成：{OUTPUT_ALL}")
     print(f"CCTV频道数：{total_cctv_chan} 有效CCTV链接：{total_cctv_link}")
-    print(f"影视链接：{total_movie_link} 河南链接：{total_henan_link} 卫视链接：{total_weishi_link}")
+    print(f"影视链接：{total_movie_link} 安徽链接：{total_anhui_link} 卫视链接：{total_weishi_link}")
 
 def main():
     is_ci = os.getenv("GITHUB_ACTIONS") is not None
@@ -408,7 +408,7 @@ def main():
         return
     print("开始解析M3U新频道...")
     parse_m3u(m3u_text)
-    print(f"\n待测速新链接：CCTV:{len(raw_cctv)} 影视:{len(raw_movie)} 河南:{len(raw_henan)} 卫视:{len(raw_weishi)}")
+    print(f"\n待测速新链接：CCTV:{len(raw_cctv)} 影视:{len(raw_movie)} 安徽:{len(raw_anhui)} 卫视:{len(raw_weishi)}")
     test_new_source()
     merge_all_links()
     save_merge_file()

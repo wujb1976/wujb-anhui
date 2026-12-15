@@ -35,7 +35,7 @@ CCTV_GENERATE_TEMPLATES = [
 # ====================== 正则规则 ======================
 RULE_CCTV = re.compile(r"CCTV-?\s*(?:([1-9]|1[0-7])\+?)", re.IGNORECASE)
 RULE_MOVIE = re.compile(r"影")
-RULE_HENAN = re.compile(r"河南")
+RULE_ANHUI = re.compile(r"安徽")
 RULE_WEISHI = re.compile(r"卫视")
 LOW_CCTV_FILTER = re.compile(r"CCTV-?\s*(\d{1,2})\s*-\s*CCTV-?\s*(\d{1,2})", re.IGNORECASE)
 CCTV_NUM_EXTRACT = re.compile(r"CCTV-?\s*((?:[1-9]|1[0-7])(?:\+)?)", re.IGNORECASE)
@@ -66,7 +66,7 @@ GROUP_ORDER = [
     "央视频道,#genre#",
     "电影频道,#genre#",
     "卫视频道,#genre#",
-    "河南频道,#genre#",
+    "安徽频道,#genre#",
     "其他频道,#genre#"
 ]
 
@@ -214,8 +214,8 @@ def classify_channel(item: ChannelItem) -> str:
         return "电影频道,#genre#"
     if "卫视" in name:
         return "卫视频道,#genre#"
-    if "河南" in name and "河南卫视" not in name:
-        return "河南频道,#genre#"
+    if "安徽" in name and "安徽卫视" not in name:
+        return "安徽频道,#genre#"
     return "其他频道,#genre#"
 
 def sort_cctv_group(items: List[ChannelItem]) -> List[ChannelItem]:
