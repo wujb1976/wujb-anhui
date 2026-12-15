@@ -12,8 +12,8 @@ from git import Repo, GitCommandError
 # ===================== 配置（重要）=====================
 # 当前脚本存放分支：main
 SCRIPT_BRANCH = "main"
-# iptv.txt 存放/读写分支：master
-DATA_BRANCH = "master"
+# iptv.txt 存放/读写分支：main
+DATA_BRANCH = "main"
 IPTV_FILENAME = "iptv.txt"
 # CI环境仓库路径，github‑action工作目录
 GIT_REPO_LOCAL_PATH = "./"
