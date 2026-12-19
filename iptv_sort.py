@@ -6,18 +6,18 @@ import os
 import subprocess
 import json
 # ===================== 全局配置 =====================
-M3U_URL = "https://z.szyyds.cn/iptv"
+M3U_URL = "https://guovin.github.io/iptv-api/result.m3u"
 OUTPUT_ALL = "iptv_all.txt"
 # 测速配置
-TEST_TIMEOUT = 1.2
-OLD_TEST_TIMEOUT = 1.2
+TEST_TIMEOUT = 2
+OLD_TEST_TIMEOUT = 2
 TEST_WORKERS = 12
 REUSE_OLD_SOURCE = True
 # 分辨率分层阈值
 MIN_HD_WIDTH = 1280
 MIN_HD_HEIGHT = 720
-MIN_SD_WIDTH = 640
-MIN_SD_HEIGHT = 480
+MIN_SD_WIDTH = 480
+MIN_SD_HEIGHT = 360
 # 单频道最多保留最优线路数量（补够5条）
 MAX_SOURCE_PER_CHANNEL = 5
 HEADERS = {
